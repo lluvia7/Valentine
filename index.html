@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Valentine's, Babi 💘</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Body & background */
+    body {
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffe3e3, #fff0d4);
+      font-family: 'Dancing Script', cursive;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Question box */
+    .box {
+      text-align: center;
+      position: relative;
+      z-index: 5;
+      padding: 40px;
+      border-radius: 30px;
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+      transition: transform 0.3s ease, opacity 0.5s ease;
+    }
+
+    .box:hover { transform: scale(1.03); }
+
+    h1 {
+      font-size: 3rem;
+      margin:0;
+      line-height: 1.3;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .fade { opacity: 0; transform: scale(0.95); }
+
+    /* Buttons */
+    button {
+      padding: 16px 32px;
+      font-size: 1.4rem;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      margin: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      font-family: 'Dancing Script', cursive;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+
+    button:hover { transform: scale(1.07); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+    button:active { transform: scale(0.95); box-shadow: 0 3px 10px rgba(0,0,0,0.2); }
+
+    #yes { background: #ff4d6d; color: white; }
+    #no { background: white; position: absolute; transition: left 0.5s ease, top 0.5s ease; }
+
+    /* Final message */
+    .final {
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      font-size: 2rem;
+      color: #ffcc00;
+      animation: fadeIn 1s ease forwards;
+      opacity: 0;
+      z-index: 10;
+      max-width: 90%;
+      line-height: 1.4;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+    }
+
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    /* Click effect hearts */
+    .click-heart {
+      position: absolute;
+      font-size: 22px;
+      pointer-events: none;
+      animation: popHeart 0.7s ease forwards;
+      z-index: 10;
+    }
+
+    @keyframes popHeart {
+      0% { transform: scale(0); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: translateY(-50px) scale(0.5); opacity: 0; }
+    }
+
+    /* Burst confetti hearts from bottom center */
+    .heart {
+      position: fixed;
+      font-size: 28px;
+      pointer-events: none;
+      z-index: 1;
+      animation: burst 2.5s forwards;
+    }
+
+    @keyframes burst {
+      0% { opacity: 1; transform: translate(0,0) rotate(0deg) scale(1); }
+      25% { transform: translate(var(--x), var(--y)) rotate(90deg) scale(1.1); }
+      50% { transform: translate(calc(var(--x) * 0.5), calc(var(--y) * 1.1)) rotate(180deg) scale(0.9); }
+      75% { transform: translate(calc(var(--x) * 0.8), calc(var(--y) * 1.3)) rotate(270deg) scale(1); }
+      100% { transform: translate(calc(var(--x) * 1), calc(var(--y) * 1.5)) rotate(360deg) scale(0.8); opacity: 0; }
+    }
+
+    /* Floating hearts in the background */
+    .bg-heart {
+      position: fixed;
+      font-size: 24px;
+      color: rgba(255,204,0,0.3);
+      user-select: none;
+      pointer-events: none;
+      animation: floatUp linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) rotate(0deg) scale(1); opacity: 0; }
+      10% { opacity: 0.5; }
+      50% { opacity: 0.8; }
+      100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="box" id="box">
+    <h1 id="question">Will you be my Valentine, Babi ko? 💕</h1>
+    <button id="yes">👉 Yes 💖 👈</button>
+    <button id="no">No 😒</button>
+  </div>
+
+  <!-- Sounds -->
+  <audio id="clickSound" src="https://freesound.org/data/previews/341/341695_6246740-lq.mp3"></audio>
+  <audio id="confettiSound" src="https://freesound.org/data/previews/331/331912_3248244-lq.mp3"></audio>
+
+  <script>
+    const box = document.getElementById("box");
+    const question = document.getElementById("question");
+    const yesBtn = document.getElementById("yes");
+    const noBtn = document.getElementById("no");
+    const clickSound = document.getElementById("clickSound");
+    const confettiSound = document.getElementById("confettiSound");
+
+    let yesClicks = 0;
+    let noClicks = 0;
+
+    function changeText(text) {
+      question.classList.add("fade");
+      setTimeout(() => { question.innerHTML = text; question.classList.remove("fade"); }, 400);
+    }
+
+    function spawnClickHeart(x, y) {
+      const heart = document.createElement("div");
+      heart.className = "click-heart";
+      heart.innerText = "💛";
+      heart.style.left = x + "px";
+      heart.style.top = y + "px";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 700);
+    }
+
+    // NO button logic
+    noBtn.onclick = (e) => {
+      clickSound.play();
+      spawnClickHeart(e.clientX, e.clientY);
+
+      noClicks++;
+      if (noClicks === 3) { changeText("Just be my Valentine already 😭❤️"); return; }
+
+      const yesRect = yesBtn.getBoundingClientRect();
+      const questionRect = question.getBoundingClientRect();
+      const btnWidth = noBtn.offsetWidth;
+      const btnHeight = noBtn.offsetHeight;
+      const padding = 10;
+
+      const minX = questionRect.left - 50;
+      const maxX = yesRect.right + 50 - btnWidth;
+      const minY = questionRect.top - 50;
+      const maxY = yesRect.bottom + 50 - btnHeight;
+
+      const x = Math.min(Math.max(Math.random() * (maxX - minX) + minX, padding), window.innerWidth - btnWidth - padding);
+      const y = Math.min(Math.max(Math.random() * (maxY - minY) + minY, padding), window.innerHeight - btnHeight - padding);
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+    };
+
+    // YES button logic
+    yesBtn.onclick = (e) => {
+      clickSound.play();
+      spawnClickHeart(e.clientX, e.clientY);
+      yesClicks++;
+
+      if (yesClicks === 1) {
+        changeText("You sure? 😏💘");
+        yesBtn.innerText = "YES, I’m sure 💕";
+        noBtn.style.opacity = "0";
+        setTimeout(() => noBtn.style.display = "none", 400);
+      } else {
+        // Disable buttons
+        yesBtn.disabled = true;
+        noBtn.disabled = true;
+
+        // Smoothly hide box
+        box.style.transition = "opacity 0.8s ease, transform 0.8s ease";
+        box.style.opacity = "0";
+        box.style.transform = "scale(0.8)";
+
+        setTimeout(() => {
+          launchHearts();
+
+          const final = document.createElement("div");
+          final.className = "final";
+          final.innerHTML = "💛🥰<br>Thank you, Babi, for choosing me.<br>I'll make sure to be yours forever.";
+          document.body.appendChild(final);
+        }, 500);
+      }
+    };
+
+    // Confetti hearts from bottom center
+    function launchHearts() {
+      confettiSound.play();
+      const bottom = window.innerHeight - 50;
+      const center = window.innerWidth / 2;
+
+      for (let i = 0; i < 60; i++) {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerText = "💛";
+
+        const angle = (Math.random() - 0.5) * 2;
+        const distanceX = angle * 300 * Math.random();
+        const distanceY = -Math.random() * 400;
+
+        heart.style.left = center + "px";
+        heart.style.top = bottom + "px";
+        heart.style.setProperty('--x', distanceX + "px");
+        heart.style.setProperty('--y', distanceY + "px");
+
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 2500);
+      }
+    }
+
+    // Generate floating background hearts
+    function createBackgroundHearts() {
+      for (let i = 0; i < 25; i++) {
+        const heart = document.createElement("div");
+        heart.className = "bg-heart";
+        heart.innerText = "💛";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = 20 + Math.random()*20 + "px";
+        heart.style.animationDuration = 5 + Math.random()*5 + "s";
+        heart.style.animationDelay = Math.random()*5 + "s";
+        document.body.appendChild(heart);
+      }
+    }
+
+    createBackgroundHearts();
+  </script>
+</body>
+</html>
